@@ -1,0 +1,2601 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ИГРАКИ — каталог игр</title>
+<style>
+  /* ===== СТИЛЬ: та же сетка, что в каркасе, + палитра и графика ===== */
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    /* отступы: только 8 / 16 / 24 */
+    --s1: 8px;
+    --s2: 16px;
+    --s3: 24px;
+
+    /* один шрифт на весь сайт */
+    --font: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+
+    --radius: 16px;
+    --bg: #0e0f12;
+    --surface: #16181d;
+    --surface-2: #1b1e24;
+    --line: #272b33;
+    --line-strong: #3b414c;
+    --ink: #f1f2ee;
+    --muted: #979ca6;
+    --accent: #d7ff5f;
+    --accent-ink: #141607;
+    --star: #ffcf5c;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--ink);
+    background:
+      radial-gradient(1100px 560px at 12% -8%, rgba(215, 255, 95, .07), transparent 60%),
+      radial-gradient(900px 480px at 92% -4%, rgba(110, 135, 255, .06), transparent 60%),
+      var(--bg);
+    background-repeat: no-repeat;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* ---------- шапка ---------- */
+
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: baseline;
+    gap: var(--s2);
+    padding: var(--s2) var(--s3);
+    border-bottom: 1px solid var(--line);
+    background: rgba(14, 15, 18, .78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .brand {
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    line-height: 1;
+    text-decoration: none;
+    color: var(--accent);
+  }
+
+  .brand:hover { color: #e6ff98; }
+
+  .brand-sub {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ---------- общий контейнер ---------- */
+
+  .wrap {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: var(--s3);
+  }
+
+  .intro { padding: var(--s2) 0 var(--s1); }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.02em;
+  }
+
+  h1::after {
+    content: "";
+    display: block;
+    width: 48px;
+    height: 3px;
+    margin: var(--s2) 0;
+    border-radius: 999px;
+    background: var(--accent);
+  }
+
+  .lead {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  /* ---------- панель поиска и фильтров ---------- */
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
+    margin: var(--s2) 0 var(--s3);
+  }
+
+  .search { flex: 1 1 240px; }
+
+  .search input {
+    width: 100%;
+    height: 40px;
+    padding: 0 var(--s2);
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    appearance: none;
+    transition: border-color .18s ease, box-shadow .18s ease;
+  }
+
+  .search input::placeholder { color: var(--muted); }
+
+  .search input:hover { border-color: var(--line-strong); }
+
+  .search input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(215, 255, 95, .16);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1);
+  }
+
+  .chip {
+    height: 32px;
+    padding: 0 var(--s2);
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color .18s ease, border-color .18s ease, background .18s ease;
+  }
+
+  .chip:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .count {
+    margin: 0 0 0 auto;
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- сетка и карточки 2:3 ---------- */
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--s3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+  }
+
+  .card[hidden] { display: none; }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(215, 255, 95, .45);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .45);
+  }
+
+  .cover {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface-2);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cover:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -3px;
+  }
+
+  /* свет и виньетка поверх постера */
+  .cover::before,
+  .game-poster::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(120% 90% at 22% 8%, rgba(255, 255, 255, .22), transparent 55%),
+      radial-gradient(90% 70% at 90% 100%, rgba(0, 0, 0, .35), transparent 60%),
+      repeating-linear-gradient(115deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 12px);
+    pointer-events: none;
+  }
+
+  .cover-mark {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 96px;
+    height: 96px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, .12);
+    border: 1px solid rgba(255, 255, 255, .24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, .22),
+      0 12px 30px rgba(0, 0, 0, .28);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    user-select: none;
+    transition: transform .3s ease, background .3s ease;
+  }
+
+  .mark-emoji {
+    font-size: 46px;
+    line-height: 1;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .3));
+  }
+
+  .mark-svg {
+    display: block;
+    width: 66px;
+    height: 66px;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .3));
+  }
+
+  .card:hover .cover-mark {
+    transform: scale(1.05);
+    background: rgba(255, 255, 255, .17);
+  }
+
+  .cover-open {
+    position: absolute;
+    right: var(--s2);
+    bottom: var(--s2);
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+    line-height: 1;
+    color: #fff;
+    background: rgba(10, 12, 10, .42);
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 50%;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+  }
+
+  .cover:hover .cover-open {
+    color: var(--accent-ink);
+    background: var(--accent);
+    transform: rotate(45deg);
+  }
+
+  .cover-top {
+    position: absolute;
+    inset: var(--s2) var(--s2) auto;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: var(--s1);
+  }
+
+  .tag {
+    padding: var(--s1) var(--s2);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: #fff;
+    background: rgba(10, 12, 10, .42);
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  /* постеры: свой градиент у каждой карточки */
+  .card:nth-child(1) .cover { background: linear-gradient(155deg, #7d9d52 0%, #3d5b31 45%, #16220f 100%); }
+  .card:nth-child(2) .cover { background: linear-gradient(155deg, #a2462f 0%, #551d18 48%, #1c0b09 100%); }
+  .card:nth-child(3) .cover { background: linear-gradient(155deg, #4d8ea8 0%, #214356 48%, #0c1c26 100%); }
+  .card:nth-child(4) .cover { background: linear-gradient(155deg, #5260a0 0%, #242d55 48%, #0c0f24 100%); }
+  .card:nth-child(5) .cover { background: linear-gradient(155deg, #a78d43 0%, #4d622c 48%, #17220f 100%); }
+  .card:nth-child(6) .cover { background: linear-gradient(155deg, #b0453f 0%, #4a1521 48%, #170810 100%); }
+  .card:nth-child(7) .cover { background: linear-gradient(155deg, #78b7cf 0%, #2d5d79 48%, #0d2331 100%); }
+  .card:nth-child(8) .cover { background: linear-gradient(155deg, #b04a86 0%, #411c49 48%, #140a1b 100%); }
+  .card:nth-child(9) .cover { background: linear-gradient(155deg, #8a9aa5 0%, #394852 48%, #0d141a 100%); }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s1);
+    padding: var(--s2);
+  }
+
+  .card-title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    min-height: 2.6em;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -.01em;
+  }
+
+  .meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s1);
+    margin: 0;
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rating {
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .rating .star { color: var(--star); }
+
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s1);
+    height: 40px;
+    margin-top: var(--s1);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--accent-ink);
+    background: var(--accent);
+    border-radius: 10px;
+    transition: background .18s ease, transform .18s ease, box-shadow .18s ease;
+  }
+
+  .btn span[aria-hidden] {
+    font-size: 15px;
+    line-height: 1;
+    transition: transform .18s ease;
+  }
+
+  .btn:hover {
+    background: #e4ff8c;
+    box-shadow: 0 0 0 3px rgba(215, 255, 95, .18);
+  }
+
+  .btn:hover span[aria-hidden] { transform: translateY(2px); }
+
+  .card-actions {
+    display: flex;
+    gap: var(--s1);
+  }
+
+  .card-actions .btn {
+    flex: 1;
+    min-width: 0;
+    margin-top: var(--s1);
+    padding: 0 var(--s1);
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .card-actions .demo-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+  }
+
+  .card-actions .demo-btn:hover {
+    background: transparent;
+    color: var(--accent);
+    border-color: var(--accent);
+    box-shadow: none;
+  }
+
+  /* ---------- фокусы с клавиатуры ---------- */
+
+  .brand:focus-visible,
+  .chip:focus-visible,
+  .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---------- пустое состояние и подвал ---------- */
+
+  .empty {
+    margin: var(--s3) 0 0;
+    padding: var(--s3);
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--line-strong);
+    border-radius: 14px;
+  }
+
+  .site-footer {
+    padding: var(--s3);
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: var(--s3);
+    z-index: 60;
+    transform: translateX(-50%);
+    padding: var(--s2) var(--s3);
+    font-size: 14px;
+    white-space: nowrap;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .5);
+  }
+
+  .toast[hidden] { display: none; }
+
+  /* ---------- страница игры ---------- */
+
+  .game-page {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow-y: auto;
+    background:
+      radial-gradient(900px 480px at 85% -5%, rgba(215, 255, 95, .06), transparent 60%),
+      var(--bg);
+  }
+
+  .game-page[hidden] { display: none; }
+
+  .game-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s2);
+    padding: var(--s2) var(--s3);
+    background: rgba(14, 15, 18, .82);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s1);
+    height: 40px;
+    padding: 0 var(--s2);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color .18s ease, color .18s ease;
+  }
+
+  .back:hover { border-color: var(--accent); }
+
+  .back:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .game-page-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: var(--s3);
+  }
+
+  .game-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: var(--s3);
+    align-items: center;
+  }
+
+  .game-poster {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, .35);
+  }
+
+  .game-poster .tag {
+    position: absolute;
+    top: var(--s2);
+    left: var(--s2);
+    z-index: 2;
+  }
+
+  .game-poster .cover-mark {
+    width: 140px;
+    height: 140px;
+    border-radius: 36px;
+  }
+
+  .game-poster .mark-emoji { font-size: 68px; }
+
+  .game-poster .mark-svg {
+    width: 96px;
+    height: 96px;
+  }
+
+  .game-info { padding-top: var(--s1); }
+
+  .game-title {
+    margin: 0;
+    font-size: clamp(30px, 4.4vw, 46px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -.02em;
+  }
+
+  .game-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    margin: var(--s1) 0 var(--s3);
+    font-size: 14px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .game-meta .rating { font-size: 15px; }
+
+  .game-desc {
+    max-width: 60ch;
+    margin: 0 0 var(--s3);
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s1);
+    margin: 0 0 var(--s3);
+  }
+
+  .fact {
+    padding: var(--s2);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .fact dt {
+    margin: 0 0 var(--s1);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .fact dd {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .diff {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s1);
+  }
+
+  .diff::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--muted);
+  }
+
+  .diff[data-level="low"]::before { background: #8fd45a; }
+  .diff[data-level="medium"]::before { background: var(--star); }
+  .diff[data-level="high"]::before { background: #ff8f6b; }
+
+  .game-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1);
+  }
+
+  .game-download {
+    width: 280px;
+    max-width: 100%;
+    height: 48px;
+    margin-top: 0;
+  }
+
+  .game-demo {
+    height: 48px;
+    padding: 0 var(--s3);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    cursor: pointer;
+    transition: color .18s ease, border-color .18s ease;
+  }
+
+  .game-demo:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: transparent;
+    box-shadow: none;
+  }
+
+  @keyframes page-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+
+  .game-page:not([hidden]) .game-page-inner {
+    animation: page-in .22s ease both;
+  }
+
+  /* ---------- демоигры ---------- */
+
+  .demo-page {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    overflow-y: auto;
+    background:
+      radial-gradient(900px 480px at 85% -5%, rgba(215, 255, 95, .06), transparent 60%),
+      var(--bg);
+  }
+
+  .demo-page[hidden] { display: none; }
+
+  .demo-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--s3);
+  }
+
+  .demo-title {
+    margin: 0 0 var(--s1);
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -.01em;
+  }
+
+  .demo-hint {
+    margin: 0 0 var(--s2);
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  .demo-stage {
+    position: relative;
+    margin: 0 0 var(--s2);
+    overflow: hidden;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+
+  .demo-status {
+    margin: 0 0 var(--s2);
+    font-size: 14px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .demo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s1);
+  }
+
+  .demo-actions .chip {
+    height: 40px;
+    padding: 0 var(--s2);
+    font-size: 14px;
+  }
+
+  .demo-actions .chip:hover { border-color: var(--accent); }
+
+  /* Minecraft: 2D-строитель */
+  .mc-stage { background: linear-gradient(#101821 0%, #1d2e3b 100%); }
+
+  .mc-grid {
+    position: absolute;
+    inset: 0;
+    display: grid;
+  }
+
+  .mc-cell {
+    width: 32px;
+    height: 32px;
+    border: 1px dashed rgba(255, 255, 255, .1);
+    cursor: pointer;
+  }
+
+  .mc-block {
+    position: relative;
+    background: #6f4527;
+    border: 1px solid #5a3720;
+  }
+
+  .mc-block::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 9px;
+    background: #7fae4e;
+  }
+
+  .mc-player {
+    position: absolute;
+    width: 18px;
+    height: 26px;
+    background: #ffd466;
+    border: 1px solid #c7a03c;
+    border-radius: 5px 5px 3px 3px;
+    z-index: 2;
+  }
+
+  .mc-player::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 7px;
+    width: 3px;
+    height: 4px;
+    background: #5a4a1c;
+    border-radius: 1px;
+    box-shadow: 7px 0 0 #5a4a1c;
+  }
+
+  /* Hollow Knight: бег со шипами */
+  .hk-stage {
+    position: relative;
+    height: 200px;
+    background: linear-gradient(#141b24, #243441);
+    overflow: hidden;
+  }
+
+  .hk-ground {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 36px;
+    background: #1d242d;
+    border-top: 1px solid #303842;
+  }
+
+  .hk-player {
+    position: absolute;
+    left: 56px;
+    bottom: 36px;
+    width: 26px;
+    height: 26px;
+    background: #f3f4ef;
+    border-radius: 7px;
+  }
+
+  .hk-player::before,
+  .hk-player::after {
+    content: "";
+    position: absolute;
+    top: 9px;
+    width: 4px;
+    height: 7px;
+    background: #14161c;
+    border-radius: 2px;
+  }
+
+  .hk-player::before { left: 6px; }
+  .hk-player::after { right: 6px; }
+
+  .hk-spike {
+    position: absolute;
+    bottom: 36px;
+    width: 22px;
+    height: 26px;
+    background: #79808b;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  /* Celeste: ловля клубники */
+  .ce-stage {
+    position: relative;
+    height: 220px;
+    background: linear-gradient(#16233a, #2c4a66);
+    overflow: hidden;
+  }
+
+  .ce-player {
+    position: absolute;
+    bottom: 12px;
+    width: 22px;
+    height: 26px;
+    background: #d7ff5f;
+    border: 1px solid #b6d84c;
+    border-radius: 6px;
+  }
+
+  .ce-item {
+    position: absolute;
+    font-size: 22px;
+    line-height: 1;
+    user-select: none;
+  }
+
+  /* Stardew Valley: грядка */
+  .farm-stage {
+    padding: var(--s2);
+    background: #241a15;
+  }
+
+  .farm-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s1);
+    max-width: 300px;
+    margin: 0 auto;
+  }
+
+  .farm-cell {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    background: #3a2a20;
+    border: 1px solid #4d3a2e;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .farm-cell:hover { border-color: #6b5240; }
+
+  /* Хардкие бои: Hades и The Witcher 3 */
+  .battle-stage { padding: var(--s2); }
+
+  .battle-row {
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+    margin: 0 0 var(--s1);
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .battle-row b {
+    min-width: 76px;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .battle-bar {
+    flex: 1;
+    height: 12px;
+    border-radius: 999px;
+    background: #23262d;
+    overflow: hidden;
+  }
+
+  .battle-bar i {
+    display: block;
+    height: 100%;
+    background: var(--accent);
+    transition: width .2s ease;
+  }
+
+  .battle-bar.m i { background: #ff8f6b; }
+
+  .battle-log {
+    margin: var(--s2) 0 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+
+  /* Portal 2: световые плитки */
+  .pt-stage {
+    padding: var(--s2);
+    display: grid;
+    place-items: center;
+  }
+
+  .pt-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--s1);
+    width: 100%;
+    max-width: 240px;
+  }
+
+  .pt-cell {
+    aspect-ratio: 1;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: #20242b;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .pt-cell.on {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* White Knuckle: QTE */
+  .qte-stage {
+    padding: var(--s3);
+    text-align: center;
+  }
+
+  .qte-key {
+    display: grid;
+    place-items: center;
+    height: 96px;
+    border-radius: 16px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: .06em;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+
+  .qte-key.ok {
+    border-color: #8fd45a;
+    box-shadow: 0 0 0 3px rgba(143, 212, 90, .18);
+  }
+
+  .qte-key.bad {
+    border-color: #ff8f6b;
+    box-shadow: 0 0 0 3px rgba(255, 143, 107, .18);
+  }
+
+  .qte-bar {
+    height: 12px;
+    margin-top: var(--s2);
+    border-radius: 999px;
+    background: #23262d;
+    overflow: hidden;
+  }
+
+  .qte-bar i {
+    display: block;
+    height: 100%;
+    width: 100%;
+    background: var(--accent);
+  }
+
+  .qte-count {
+    margin: var(--s1) 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* It Takes Two: двое на своих местах */
+  .it-stage {
+    position: relative;
+    height: 240px;
+    background: #12151b;
+    overflow: hidden;
+  }
+
+  .it-box {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+  }
+
+  .it-box.blue { background: #5bc8ff; }
+  .it-box.red { background: #ff6f6f; }
+
+  .it-target {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, .35);
+  }
+
+  .it-target.blue { border-color: #5bc8ff; }
+  .it-target.red { border-color: #ff6f6f; }
+
+  /* ---------- адаптив ---------- */
+
+  @media (max-width: 900px) {
+    .game-grid { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); }
+    .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .fact:last-child { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 680px) {
+    .game-grid { grid-template-columns: minmax(0, 1fr); }
+    .game-poster {
+      width: 100%;
+      max-width: none;
+      aspect-ratio: 16 / 9;
+    }
+    .game-page-inner { padding: var(--s2); }
+    .game-info { padding-top: 0; }
+    .game-title { font-size: clamp(28px, 7vw, 40px); }
+  }
+
+  @media (max-width: 720px) {
+    .site-header { padding: var(--s2); }
+    .brand-sub { display: none; }
+    .wrap { padding: var(--s2); }
+    .count { margin-left: 0; flex-basis: 100%; }
+  }
+
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--s2);
+    }
+    .cover-top { inset: var(--s1) var(--s1) auto; }
+    .cover-open { right: var(--s1); bottom: var(--s1); width: 28px; height: 28px; font-size: 14px; }
+    .tag { padding: var(--s1); font-size: 10px; }
+    .card-body { padding: var(--s1); }
+    .card-title { font-size: 14px; }
+    .meta { font-size: 11px; }
+    .btn { height: 32px; font-size: 12px; }
+    .cover-mark { width: 64px; height: 64px; border-radius: 18px; }
+    .mark-emoji { font-size: 32px; }
+    .mark-svg { width: 46px; height: 46px; }
+    .game-topbar { padding: var(--s2); }
+    .facts { grid-template-columns: minmax(0, 1fr); }
+    .game-poster .cover-mark { width: 112px; height: 112px; border-radius: 28px; }
+    .game-poster .mark-emoji { font-size: 54px; }
+    .game-poster .mark-svg { width: 78px; height: 78px; }
+    .game-download { width: 100%; }
+    .game-demo { height: 40px; padding: 0 var(--s2); font-size: 13px; }
+    .demo-inner { padding: var(--s2); }
+    .demo-title { font-size: 20px; }
+    .qte-stage { padding: var(--s2); }
+    .card-actions .btn { height: 32px; font-size: 12px; padding: 0 var(--s1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+    .card:hover { transform: none; }
+    .card:hover .cover-mark { transform: none; }
+    .cover:hover .cover-open { transform: none; }
+    .game-page:not([hidden]) .game-page-inner { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="#">ИГРАКИ</a>
+  <span class="brand-sub">каталог игр · школьный проект</span>
+</header>
+
+<main class="wrap">
+
+  <section class="intro">
+    <h1>Каталог игр</h1>
+    <p class="lead">Игры, в которые играют на компьютерах: название, год выхода и рейтинг. Скачивание — демонстрационное, это учебный проект.</p>
+  </section>
+
+  <section class="toolbar" aria-label="Поиск и фильтры">
+    <div class="search">
+      <input type="search" id="search" placeholder="Поиск по названию" aria-label="Поиск по названию">
+    </div>
+
+    <div class="chips" role="group" aria-label="Фильтр по жанру">
+      <button class="chip" type="button" data-genre="all" aria-pressed="true">Все</button>
+      <button class="chip" type="button" data-genre="rpg" aria-pressed="false">RPG</button>
+      <button class="chip" type="button" data-genre="indie" aria-pressed="false">Инди</button>
+      <button class="chip" type="button" data-genre="sandbox" aria-pressed="false">Песочница</button>
+      <button class="chip" type="button" data-genre="sim" aria-pressed="false">Симулятор</button>
+      <button class="chip" type="button" data-genre="puzzle" aria-pressed="false">Головоломка</button>
+      <button class="chip" type="button" data-genre="coop" aria-pressed="false">Кооператив</button>
+      <button class="chip" type="button" data-genre="horror" aria-pressed="false">Хоррор</button>
+    </div>
+
+    <p class="count" id="count" aria-live="polite">9 игр</p>
+  </section>
+
+  <ul class="grid" id="grid">
+
+    <li class="card" data-id="minecraft" data-title="Minecraft" data-genre="sandbox">
+      <a class="cover" href="#game-minecraft" data-game="minecraft" aria-label="Подробнее об игре Minecraft">
+        <div class="cover-top"><span class="tag">Песочница</span></div>
+        <span class="cover-mark">
+          <svg class="mark-svg" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+            <path d="M48 14 84 34 48 54 12 34Z" fill="#8fd45a"/>
+            <path d="M12 34 48 54v28L12 62Z" fill="#7a4b2f"/>
+            <path d="M84 34 48 54v28l36-20Z" fill="#5f3a24"/>
+            <path d="M12 34 48 54v7L12 41Z" fill="#74b647"/>
+            <path d="M84 34 48 54v7l36-20Z" fill="#68a83f"/>
+            <path d="M26 30l8 4-8 4-8-4Z" fill="#a4e56f" opacity=".7"/>
+            <path d="M62 42l6 3-6 3-6-3Z" fill="#7dbb4d" opacity=".8"/>
+            <path d="M24 48l6 3v6l-6-3Z" fill="#8c5a3b"/>
+            <path d="M62 60l6 3v6l-6-3Z" fill="#6d452e"/>
+          </svg>
+        </span>
+        <span class="cover-open" aria-hidden="true">↗</span>
+      </a>
+      <div class="card-body">
+        <h2 class="card-title">Minecraft</h2>
+        <p class="meta"><span>2011</span><span class="rating"><span class="star">★</span> 4,8</span></p>
+        <a class="btn" href="#" aria-label="Скачать Minecraft">Скачать <span aria-hidden="true">↓</span></a>
+      </div>
+    </li>
+
+    <li class="card" data-id="witcher3" data-title="The Witcher 3: Wild Hunt" data-genre="rpg">
+      <a class="cover" href="#game-witcher3" data-game="witcher3" aria-label="Подробнее об игре The Witcher 3: Wild Hunt">
+        <div class="cover-top"><span class="tag">RPG</span></div>
+        <span class="cover-mark"><span class="mark-emoji" aria-hidden="true">🐺</span></span>
+        <span class="cover-open" aria-hidden="true">↗</span>
+      </a>
+      <div class="card-body">
+        <h2 class="card-title">The Witcher 3: Wild Hunt</h2>
+        <p class="meta"><span>2015</span><span class="rating"><span class="star">★</span> 4,9</span></p>
+        <a class="btn" href="#" aria-label="Скачать The Witcher 3: Wild Hunt">Скачать <span aria-hidden="true">↓</span></a>
+      </div>
+    </li>
+
+    <li class="card" data-id="portal2" data-title="Portal 2" data-genre="puzzle">
+      <a class="cover" href="#game-portal2" data-game="portal2" aria-label="Подробнее об игре Portal 2">
+        <div class="cover-top"><span class="tag">Головоломка</span></div>
+        <span class="cover-mark">
+          <svg class="mark-svg" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+            <ellipse cx="36" cy="48" rx="18" ry="26" fill="rgba(0, 0, 0, .18)" stroke="#7dd8ff" stroke-width="6"/>
+            <ellipse cx="60" cy="48" rx="18" ry="26" fill="rgba(0, 0, 0, .18)" stroke="#ff9d4d" stroke-width="6"/>
+          </svg>
+        </span>
+        <span class="cover-open" aria-hidden="true">↗</span>
+      </a>
+      <div class="card-body">
+        <h2 class="card-title">Portal 2</h2>
+        <p class="meta"><span>2011</span><span class="rating"><span class="star">★</span> 4,9</span></p>
+        <a class="btn" href="#" aria-label="Скачать Portal 2">Скачать <span aria-hidden="true">↓</span></a>
+      </div>
+    </li>
+
+    <li class="card" data-id="hollowknight" data-title="Hollow Knight" data-genre="indie">
+      <a class="cover" href="#game-hollowknight" data-game="hollowknight" aria-label="Подробнее об игре Hollow Knight">
+        <div class="cover-top"><span class="tag">Инди</span></div>
+        <span class="cover-mark">
+          <svg class="mark-svg" viewBox="0 0 96 96" aria-hidden="true" focusable="false">
+            <path d="M48 19c13 0 22 11 22 27 0 16-10 26-22 32-12-6-22-16-22-32 0-16 9-27 22-27Z" fill="#f3f4ef"/>
+            <path d="M35 24C28 18 21 9 18 2c10 5 20 13 26 19Z" fill="#f3f4ef"/>
+            <path d="M61 24c7-6 14-15 17-22-10 5-20 13-26 19Z" fill="#f3f4ef"/>
+            <ellipse cx="39" cy="47" rx="4.5" ry="8.5" transform="rotate(-8 39 47)" fill="#14161c"/>
+            <ellipse cx="57" cy="47" rx="4.5" ry="8.5" transform="rotate(8 57 47)" fill="#14161c"/>
+          </svg>
+        </span>
+        <span class="cover-open" aria-hidden="true">↗</span>
+      </a>
+      <div class="card-body">
+        <h2 class="card-title">Hollow Knight</h2>
+        <p class="meta"><span>2017</span><span class="rating"><span class="star">★</span> 4,8</span></p>
+        <a class="btn" href="#" aria-label="Скачать Hollow Knight">Скачать <span aria-hidden="true">↓</span></a>
+      </div>
+    </li>
+
+    <li class="card" data-id="stardew" data-title="Stardew Valley" data-genre="sim">
+      <a class="cover" href="#game-stardew" data-game="stardew" aria-label="Подробнее об игре Stardew Valley">
+        <div class="cover-top"><span class="tag">Симулятор</span></div>
+        <span class="cover-mark"><span class="mark-emoji" aria-hidden="true">🥕</span></span>
+        <span class="cover-open" aria-hidden="true">↗</span>
+      </a>
+      <div class="card-body">
+        <h2 class="card-title">Stardew Valley</h2>
+        <p class="meta"><span>2016</span><span class="rating"><span class="star">★</span> 4,9</span></p>
+        <a class="btn" href="#" aria-label="Скачать Stardew Valley">Скачать <span aria-hidden="true">↓</span></a>
+      </div>
+    </li>
+
+    <li class="card" data-id="hades" data-title="Hades" data-genre="indie">
+      <a class="cover" href="#game-hades" data-game="hades" aria-label="Подробнее об игре Hades">
+        <div class="cover-top"><span class="tag">Инди</span></div>
+        <span class="cover-mark"><span class="mark-emoji" aria-hidden="true">💀</span></span>
+        <span class="cover-open" aria-hidden="true">↗</span>
+      </a>
+      <div class="card-body">
+        <h2 class="card-title">Hades</h2>
+        <p class="meta"><span>2020</span><span class="rating"><span class="star">★</span> 4,8</span></p>
+        <a class="btn" href="#" aria-label="Скачать Hades">Скачать <span aria-hidden="true">↓</span></a>
+      </div>
+    </li>
+
+    <li class="card" data-id="celeste" data-title="Celeste" data-genre="indie">
+      <a class="cover" href="#game-celeste" data-game="celeste" aria-label="Подробнее об игре Celeste">
+        <div class="cover-top"><span class="tag">Инди</span></div>
+        <span class="cover-mark"><span class="mark-emoji" aria-hidden="true">🍓</span></span>
+        <span class="cover-open" aria-hidden="true">↗</span>
+      </a>
+      <div class="card-body">
+        <h2 class="card-title">Celeste</h2>
+        <p class="meta"><span>2018</span><span class="rating"><span class="star">★</span> 4,7</span></p>
+        <a class="btn" href="#" aria-label="Скачать Celeste">Скачать <span aria-hidden="true">↓</span></a>
+      </div>
+    </li>
+
+    <li class="card" data-id="ittakestwo" data-title="It Takes Two" data-genre="coop">
+      <a class="cover" href="#game-ittakestwo" data-game="ittakestwo" aria-label="Подробнее об игре It Takes Two">
+        <div class="cover-top"><span class="tag">Кооператив</span></div>
+        <span class="cover-mark"><span class="mark-emoji" aria-hidden="true">🧸</span></span>
+        <span class="cover-open" aria-hidden="true">↗</span>
+      </a>
+      <div class="card-body">
+        <h2 class="card-title">It Takes Two</h2>
+        <p class="meta"><span>2021</span><span class="rating"><span class="star">★</span> 4,7</span></p>
+        <a class="btn" href="#" aria-label="Скачать It Takes Two">Скачать <span aria-hidden="true">↓</span></a>
+      </div>
+    </li>
+
+    <li class="card" data-id="whiteknuckle" data-title="White Knuckle" data-genre="horror">
+      <a class="cover" href="#game-whiteknuckle" data-game="whiteknuckle" aria-label="Подробнее об игре White Knuckle">
+        <div class="cover-top"><span class="tag">Хоррор</span></div>
+        <span class="cover-mark"><span class="mark-emoji" aria-hidden="true">🧗</span></span>
+        <span class="cover-open" aria-hidden="true">↗</span>
+      </a>
+      <div class="card-body">
+        <h2 class="card-title">White Knuckle</h2>
+        <p class="meta"><span>2025</span><span class="rating"><span class="star">★</span> 4,6</span></p>
+        <a class="btn" href="#" aria-label="Скачать White Knuckle">Скачать <span aria-hidden="true">↓</span></a>
+      </div>
+    </li>
+
+  </ul>
+
+  <p class="empty" id="empty" hidden>Ничего не нашлось. Попробуйте другое название или жанр.</p>
+
+</main>
+
+<footer class="site-footer">ИГРАКИ · учебный проект · 2026</footer>
+
+<section class="game-page" id="gamePage" role="dialog" aria-modal="true" aria-labelledby="gameTitle" hidden>
+  <div class="game-topbar">
+    <button class="back" id="backBtn" type="button"><span aria-hidden="true">←</span> К каталогу</button>
+    <a class="brand" href="#">ИГРАКИ</a>
+  </div>
+
+  <div class="game-page-inner">
+    <div class="game-grid">
+      <div class="game-poster" id="gamePoster">
+        <span class="tag" id="gameTag"></span>
+        <span class="cover-mark" id="gameIcon" aria-hidden="true"></span>
+      </div>
+
+      <div class="game-info">
+        <h2 class="game-title" id="gameTitle"></h2>
+        <p class="game-meta">
+          <span class="rating"><span class="star">★</span> <span id="gameRating"></span></span>
+          <span aria-hidden="true">·</span>
+          <span id="gameYear"></span>
+        </p>
+        <p class="game-desc" id="gameDesc"></p>
+
+        <dl class="facts">
+          <div class="fact">
+            <dt>Жанр</dt>
+            <dd id="gameGenre"></dd>
+          </div>
+          <div class="fact">
+            <dt>Сложность</dt>
+            <dd><span class="diff" id="gameDifficulty"></span></dd>
+          </div>
+          <div class="fact">
+            <dt>Время прохождения</dt>
+            <dd id="gameTime"></dd>
+          </div>
+        </dl>
+
+        <div class="game-actions">
+          <a class="btn game-download" href="#" id="gameDownload">Скачать <span aria-hidden="true">↓</span></a>
+          <button class="btn game-demo" type="button" id="gameDemoBtn">Играть демо</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo-page" id="demoPage" hidden>
+  <div class="game-topbar">
+    <button class="back" id="demoBackBtn" type="button"><span aria-hidden="true">←</span> К игре</button>
+    <a class="brand" href="#">ИГРАКИ</a>
+  </div>
+
+  <div class="demo-inner">
+    <h2 class="demo-title" id="demoHeading"></h2>
+    <p class="demo-hint" id="demoHint"></p>
+    <div class="demo-stage" id="demoStage"></div>
+    <p class="demo-status" id="demoStatus" role="status" aria-live="polite"></p>
+    <div class="demo-actions" id="demoActions"></div>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden>Демо-режим: файл для скачивания не прикреплён</div>
+
+<script>
+  (function () {
+    var grid = document.getElementById('grid');
+    var cards = Array.prototype.slice.call(grid.children);
+    var search = document.getElementById('search');
+    var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+    var count = document.getElementById('count');
+    var empty = document.getElementById('empty');
+    var toast = document.getElementById('toast');
+    var toastTimer;
+    var genre = 'all';
+
+    var GAMES = {
+      minecraft: {
+        genre: 'Песочница / выживание',
+        difficulty: 'Низкая',
+        level: 'low',
+        time: '20–60 часов',
+        desc: 'Песочница, где весь мир собран из блоков. Можно строить, добывать ресурсы, выживать ночью и играть с друзьями — занятие найдётся на десятки часов.'
+      },
+      witcher3: {
+        genre: 'RPG / экшен',
+        difficulty: 'Средняя',
+        level: 'medium',
+        time: '50–100 часов',
+        desc: 'Ролевая игра о ведьмаке Геральте, который ищет Цири и пытается выжить в мире, где война, магия и чудовища делят одни и те же дороги. Большой открытый мир и десятки побочных историй.'
+      },
+      portal2: {
+        genre: 'Головоломка / платформер',
+        difficulty: 'Средняя',
+        level: 'medium',
+        time: '8–12 часов',
+        desc: 'Головоломка от первого лица: с портальной пушкой нужно пройти лаборатории Aperture Science. Отдельный кооперативный режим на двоих добавляет собственные загадки.'
+      },
+      hollowknight: {
+        genre: 'Метроидвания / инди',
+        difficulty: 'Высокая',
+        level: 'high',
+        time: '25–40 часов',
+        desc: 'Мрачная метроидвания о маленьком рыцаре в подземном королевстве насекомых. Исследование, сложные боссы и очень точное управление — игра требует терпения.'
+      },
+      stardew: {
+        genre: 'Симулятор фермы / RPG',
+        difficulty: 'Низкая',
+        level: 'low',
+        time: '50–100 часов',
+        desc: 'Симулятор фермы: вы получаете участок земли и постепенно строите хозяйство, заводите друзей в городке и спускаетесь в шахты. Спокойный темп и полная свобода.'
+      },
+      hades: {
+        genre: 'Рогалик / экшен',
+        difficulty: 'Средняя',
+        level: 'medium',
+        time: '20–50 часов',
+        desc: 'Рогалик о побеге из подземного царства. Каждый забег меняет набор способностей, а смерть — часть сюжета: герой возвращается и узнаёт больше о своей семье.'
+      },
+      celeste: {
+        genre: 'Платформер / инди',
+        difficulty: 'Высокая',
+        level: 'high',
+        time: '8–12 часов',
+        desc: 'Точный платформер о девушке Мэдлин, которая поднимается на гору Селеста. Простые правила, сложные уровни и история о преодолении тревоги.'
+      },
+      ittakestwo: {
+        genre: 'Кооператив / приключение',
+        difficulty: 'Низкая',
+        level: 'low',
+        time: '12–15 часов',
+        desc: 'Кооперативное приключение строго на двоих. Герои — пара, превращённая в кукол, — проходят уровни, где у каждого игрока свои способности и задачи.'
+      },
+      whiteknuckle: {
+        genre: 'Хоррор / рогалик',
+        difficulty: 'Высокая',
+        level: 'high',
+        time: '10–15 часов',
+        desc: 'Хоррор-рогалик от первого лица о скоростном подъёме по стенам огромного сооружения. Снизу поднимается нечто, маршрут меняется с каждым забегом, а ошибка стоит прогресса.'
+      }
+    };
+
+    var DEMO_HINTS = {
+      minecraft: 'Кликните по клетке, чтобы поставить или убрать блок. ← → — идти, ↑/пробел — прыжок.',
+      witcher3: 'Выберите действие. Убейте монстра, не потеряв все жизни.',
+      portal2: 'Кликните по плитке — переключатся она и соседи. Включите все 9 плиток.',
+      hollowknight: 'Пробел или ↑ — прыжок. Уворачивайтесь от шипов и набирайте очки.',
+      stardew: 'Кликните по пустой клетке, чтобы посадить семя. Через пару секунд вырастет морковь — соберите её.',
+      hades: 'Выберите дверь. Пройдите 5 этажей, сохранив жизнь.',
+      celeste: '← → двигают персонажа. Ловите клубнику, избегайте камней.',
+      ittakestwo: 'W/A/S/D двигают синего, стрелки — красного. Посадите обоих на свои круги.',
+      whiteknuckle: 'Нажимайте нужную клавишу, пока не кончилось время. Шесть хваток — вершина взята.'
+    };
+
+    function chip(label, onClick) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'chip';
+      button.textContent = label;
+      button.addEventListener('click', onClick);
+      return button;
+    }
+
+    function makeCtl() {
+      var rafs = [];
+      var timers = [];
+      var handlers = [];
+
+      return {
+        raf: function (cb) {
+          var id = requestAnimationFrame(cb);
+          rafs.push(id);
+          return id;
+        },
+        timeout: function (cb, ms) {
+          var id = setTimeout(cb, ms);
+          timers.push(id);
+          return id;
+        },
+        interval: function (cb, ms) {
+          var id = setInterval(cb, ms);
+          timers.push(id);
+          return id;
+        },
+        key: function (cb) {
+          window.addEventListener('keydown', cb);
+          handlers.push(['keydown', cb]);
+        },
+        keyUp: function (cb) {
+          window.addEventListener('keyup', cb);
+          handlers.push(['keyup', cb]);
+        },
+        destroy: function () {
+          rafs.forEach(cancelAnimationFrame);
+          timers.forEach(function (id) { clearTimeout(id); clearInterval(id); });
+          handlers.forEach(function (pair) { window.removeEventListener(pair[0], pair[1]); });
+        }
+      };
+    }
+
+    var DEMOS = {
+
+      /* Minecraft: 2D-строитель с персонажем */
+      minecraft: function (stage, actions, ctl, setStatus, restart) {
+        stage.classList.add('mc-stage');
+        var CELL = 32;
+        var ROWS = 7;
+        var cols = Math.max(6, Math.floor((stage.clientWidth - 2) / CELL));
+        var H = ROWS * CELL;
+        stage.style.height = H + 'px';
+
+        var grid = document.createElement('div');
+        grid.className = 'mc-grid';
+        grid.style.gridTemplateColumns = 'repeat(' + cols + ', ' + CELL + 'px)';
+        stage.appendChild(grid);
+
+        var blocks = {};
+
+        function blockCount() {
+          var n = 0;
+          for (var key in blocks) if (blocks[key]) n++;
+          return n;
+        }
+
+        for (var r = 0; r < ROWS; r++) {
+          for (var c = 0; c < cols; c++) {
+            (function (c, r) {
+              var cell = document.createElement('div');
+              cell.className = 'mc-cell';
+              cell.addEventListener('click', function () {
+                var key = c + ':' + r;
+                blocks[key] = !blocks[key];
+                cell.classList.toggle('mc-block', !!blocks[key]);
+                setStatus('Блоков: ' + blockCount() + ' · клик — поставить или убрать, ← → — идти, ↑/пробел — прыжок');
+              });
+              grid.appendChild(cell);
+            })(c, r);
+          }
+        }
+
+        var player = { x: CELL * 2, y: H - 26, vy: 0, grounded: true, w: 18, h: 26 };
+        var playerEl = document.createElement('div');
+        playerEl.className = 'mc-player';
+        stage.appendChild(playerEl);
+
+        var keys = {};
+        var moveKeys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '];
+
+        ctl.key(function (e) {
+          if (moveKeys.indexOf(e.key) >= 0) e.preventDefault();
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+          if (e.key === 'ArrowUp' || e.key === ' ' || e.code === 'Space' || e.key === 'w' || e.key === 'W') keys.jump = true;
+        });
+
+        ctl.keyUp(function (e) {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+          if (e.key === 'ArrowUp' || e.key === ' ' || e.code === 'Space' || e.key === 'w' || e.key === 'W') keys.jump = false;
+        });
+
+        function floorAt(x) {
+          var c0 = Math.floor(x / CELL);
+          var c1 = Math.floor((x + player.w - 1) / CELL);
+          var top = H;
+          for (var c = c0; c <= c1; c++) {
+            if (c < 0 || c >= cols) continue;
+            for (var r = ROWS - 1; r >= 0; r--) {
+              if (blocks[c + ':' + r]) {
+                top = Math.min(top, r * CELL);
+                break;
+              }
+            }
+          }
+          return top;
+        }
+
+        var prevJump = false;
+
+        function frame() {
+          if (keys.left) player.x -= 2.6;
+          if (keys.right) player.x += 2.6;
+          player.x = Math.max(0, Math.min(stage.clientWidth - player.w, player.x));
+
+          if (keys.jump && !prevJump && player.grounded) player.vy = -9;
+          prevJump = keys.jump;
+
+          player.vy += 0.5;
+          player.y += player.vy;
+
+          var floor = floorAt(player.x);
+          if (player.y + player.h >= floor) {
+            player.y = floor - player.h;
+            player.vy = 0;
+            player.grounded = true;
+          } else {
+            player.grounded = false;
+          }
+
+          playerEl.style.left = player.x + 'px';
+          playerEl.style.top = player.y + 'px';
+          ctl.raf(frame);
+        }
+
+        ctl.raf(frame);
+        setStatus('Клик по клетке — поставить или убрать блок. ← → — идти, ↑/пробел — прыжок.');
+      },
+
+      /* The Witcher 3: пошовый бой */
+      witcher3: function (stage, actions, ctl, setStatus, restart) {
+        stage.classList.add('battle-stage');
+        var php = 10;
+        var mhp = 12;
+        var active = true;
+        var log = '';
+
+        function render() {
+          stage.innerHTML = '';
+          var row1 = document.createElement('div');
+          row1.className = 'battle-row';
+          row1.innerHTML = '<b>Геральт</b><span class="battle-bar"><i style="width:' + (php / 10 * 100) + '%"></i></span><span>' + php + ' / 10</span>';
+          stage.appendChild(row1);
+          var row2 = document.createElement('div');
+          row2.className = 'battle-row';
+          row2.innerHTML = '<b>Монстр</b><span class="battle-bar m"><i style="width:' + (mhp / 12 * 100) + '%"></i></span><span>' + mhp + ' / 12</span>';
+          stage.appendChild(row2);
+          var p = document.createElement('p');
+          p.className = 'battle-log';
+          p.textContent = log || 'Выберите действие.';
+          stage.appendChild(p);
+        }
+
+        function end(win) {
+          active = false;
+          setStatus(win ? 'Монстр повержен! Нажмите «Ещё раз».' : 'Геральт пал. Нажмите «Ещё раз».');
+          actions.innerHTML = '';
+          actions.appendChild(chip('Ещё раз', restart));
+        }
+
+        function act(kind) {
+          if (!active) return;
+
+          if (kind === 'hit') {
+            var dmg = 3;
+            mhp = Math.max(0, mhp - dmg);
+            log = 'Геральт наносит ' + dmg + ' урона.';
+          }
+          if (kind === 'sign') {
+            php = Math.min(10, php + 2);
+            log = 'Знак Аарден: жизни +2.';
+          }
+          if (kind === 'dodge') {
+            log = 'Уклон! Монстр промахнулся.';
+          }
+
+          if (mhp <= 0) {
+            render();
+            end(true);
+            return;
+          }
+
+          var md = kind === 'dodge' ? 0 : 2;
+          php = Math.max(0, php - md);
+          if (md) log += ' Монстр отвечает: −' + md + '.';
+
+          render();
+          if (php <= 0) {
+            end(false);
+            return;
+          }
+
+          setStatus('Жизни: ' + php + ' · Монстр: ' + mhp);
+        }
+
+        actions.innerHTML = '';
+        actions.appendChild(chip('Удар', function () { act('hit'); }));
+        actions.appendChild(chip('Знак Аарден', function () { act('sign'); }));
+        actions.appendChild(chip('Уклон', function () { act('dodge'); }));
+        render();
+        setStatus('Жизни: 10 · Монстр: 12');
+      },
+
+      /* Portal 2: световые плитки 3×3 */
+      portal2: function (stage, actions, ctl, setStatus, restart) {
+        stage.classList.add('pt-stage');
+        var cells = [];
+        var state = [];
+        var grid = document.createElement('div');
+        grid.className = 'pt-grid';
+        stage.appendChild(grid);
+
+        function toggle(i) {
+          var r = Math.floor(i / 3);
+          var c = i % 3;
+          [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]].forEach(function (p) {
+            if (p[0] >= 0 && p[0] < 3 && p[1] >= 0 && p[1] < 3) {
+              var j = p[0] * 3 + p[1];
+              state[j] = !state[j];
+            }
+          });
+        }
+
+        function count() {
+          var n = 0;
+          for (var i = 0; i < 9; i++) if (state[i]) n++;
+          return n;
+        }
+
+        function render() {
+          for (var i = 0; i < 9; i++) cells[i].classList.toggle('on', state[i]);
+        }
+
+        function check() {
+          if (count() === 9) {
+            setStatus('Все 9 плиток включены! Нажмите «Новая игра».');
+          } else {
+            setStatus('Включено: ' + count() + ' / 9');
+          }
+        }
+
+        for (var i = 0; i < 9; i++) {
+          (function (i) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'pt-cell';
+            button.setAttribute('aria-label', 'Плитка ' + (i + 1));
+            button.addEventListener('click', function () {
+              if (count() === 9) return;
+              toggle(i);
+              render();
+              check();
+            });
+            grid.appendChild(button);
+            cells.push(button);
+            state.push(true);
+          })(i);
+        }
+
+        function reset() {
+          for (var i = 0; i < 9; i++) state[i] = true;
+          for (var k = 0; k < 4; k++) toggle(Math.floor(Math.random() * 9));
+          render();
+          check();
+        }
+
+        actions.innerHTML = '';
+        actions.appendChild(chip('Новая игра', reset));
+        reset();
+      },
+
+      /* Hollow Knight: бег со шипами */
+      hollowknight: function (stage, actions, ctl, setStatus, restart) {
+        stage.classList.add('hk-stage');
+
+        var ground = document.createElement('div');
+        ground.className = 'hk-ground';
+        stage.appendChild(ground);
+
+        var playerEl = document.createElement('div');
+        playerEl.className = 'hk-player';
+        stage.appendChild(playerEl);
+
+        var spikes = [];
+        var py = 0;
+        var vy = 0;
+        var score = 0;
+        var alive = true;
+        var keys = {};
+        var prevJump = false;
+
+        ctl.key(function (e) {
+          if (e.key === ' ' || e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+            e.preventDefault();
+            keys.jump = true;
+          }
+        });
+
+        ctl.keyUp(function (e) {
+          if (e.key === ' ' || e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.jump = false;
+        });
+
+        function spawn() {
+          if (!alive) return;
+          var el = document.createElement('div');
+          el.className = 'hk-spike';
+          el.style.left = stage.clientWidth + 'px';
+          stage.appendChild(el);
+          spikes.push({ el: el, x: stage.clientWidth });
+          ctl.timeout(spawn, Math.max(700, 1500 - score * 40));
+        }
+
+        ctl.timeout(spawn, 900);
+
+        function fail() {
+          alive = false;
+          setStatus('Игра окончена: очков ' + score + '. Нажмите «Ещё раз».');
+          actions.innerHTML = '';
+          actions.appendChild(chip('Ещё раз', restart));
+        }
+
+        function frame() {
+          if (!alive) return;
+
+          if (keys.jump && !prevJump && py === 0) vy = -9.5;
+          prevJump = keys.jump;
+
+          if (py < 0 || vy < 0) {
+            py += vy;
+            vy += 0.55;
+            if (py > 0) {
+              py = 0;
+              vy = 0;
+            }
+          }
+          playerEl.style.transform = 'translateY(' + py + 'px)';
+
+          var speed = 3.2 + Math.min(3, score * 0.15);
+
+          for (var i = spikes.length - 1; i >= 0; i--) {
+            var s = spikes[i];
+            s.x -= speed;
+            s.el.style.left = s.x + 'px';
+
+            var overlap = s.x < 56 + 26 && s.x + 22 > 56;
+            if (overlap && py > -24) {
+              fail();
+              return;
+            }
+            if (s.x + 22 < 0) {
+              score++;
+              stage.removeChild(s.el);
+              spikes.splice(i, 1);
+              setStatus('Очки: ' + score);
+            }
+          }
+
+          ctl.raf(frame);
+        }
+
+        ctl.raf(frame);
+        setStatus('Очки: 0');
+      },
+
+      /* Stardew Valley: грядка */
+      stardew: function (stage, actions, ctl, setStatus, restart) {
+        stage.classList.add('farm-stage');
+        var score = 0;
+        var grid = document.createElement('div');
+        grid.className = 'farm-grid';
+        stage.appendChild(grid);
+
+        for (var i = 0; i < 9; i++) {
+          (function () {
+            var cell = document.createElement('div');
+            cell.className = 'farm-cell';
+            cell.addEventListener('click', function () {
+              if (cell.textContent === '') {
+                cell.textContent = '🌱';
+                ctl.timeout(function () {
+                  if (cell.textContent === '🌱') cell.textContent = '🥕';
+                }, 1500);
+              } else if (cell.textContent === '🥕') {
+                cell.textContent = '';
+                score++;
+                setStatus('Собрано моркови: ' + score);
+              }
+            });
+            grid.appendChild(cell);
+          })();
+        }
+
+        setStatus('Клик по пустой клетке — посадить. Через пару секунд вырастет морковь — соберите её.');
+      },
+
+      /* Hades: выбор дверей */
+      hades: function (stage, actions, ctl, setStatus, restart) {
+        stage.classList.add('battle-stage');
+        var hp = 6;
+        var floor = 1;
+        var active = true;
+        var lastLog = '';
+
+        function render() {
+          stage.innerHTML = '';
+          var row1 = document.createElement('div');
+          row1.className = 'battle-row';
+          row1.innerHTML = '<b>Жизни</b><span class="battle-bar"><i style="width:' + (hp / 6 * 100) + '%"></i></span><span>' + hp + ' / 6</span>';
+          stage.appendChild(row1);
+          var row2 = document.createElement('div');
+          row2.className = 'battle-row';
+          row2.innerHTML = '<b>Этаж</b><span>' + (floor - 1) + ' / 5</span>';
+          stage.appendChild(row2);
+          var p = document.createElement('p');
+          p.className = 'battle-log';
+          p.textContent = lastLog || 'Выберите дверь.';
+          stage.appendChild(p);
+        }
+
+        function buildDoors() {
+          actions.innerHTML = '';
+          var results = ['heal', 'hurt', 'fight'];
+          for (var i = 0; i < 3; i++) {
+            (function (i) {
+              actions.appendChild(chip('Дверь ' + String.fromCharCode(65 + i), function () { pick(results[i]); }));
+            })(i);
+          }
+        }
+
+        function finish(win) {
+          active = false;
+          setStatus((win ? 'Подземное царство пройдено!' : 'Ты пал.') + ' Жизни: ' + hp + '. Нажмите «Ещё раз».');
+          actions.innerHTML = '';
+          actions.appendChild(chip('Ещё раз', restart));
+        }
+
+        function pick(result) {
+          if (!active) return;
+
+          if (result === 'heal') {
+            hp = Math.min(6, hp + 1);
+            lastLog = 'Дверь: восстановление. Жизни +1.';
+          } else if (result === 'hurt') {
+            hp -= 2;
+            lastLog = 'Дверь: ловушка! Жизни −2.';
+          } else {
+            hp -= 1;
+            lastLog = 'Дверь: монстр! Жизни −1.';
+          }
+
+          floor++;
+          render();
+
+          if (hp <= 0) {
+            finish(false);
+            return;
+          }
+          if (floor > 5) {
+            finish(true);
+            return;
+          }
+
+          setStatus('Пройдено этажей: ' + (floor - 1) + ' / 5 · Жизни: ' + hp);
+          actions.innerHTML = '';
+          actions.appendChild(chip('Дальше', buildDoors));
+        }
+
+        buildDoors();
+        render();
+        setStatus('Выберите дверь. Пройдите 5 этажей, сохранив жизнь.');
+      },
+
+      /* Celeste: ловля клубники */
+      celeste: function (stage, actions, ctl, setStatus, restart) {
+        stage.classList.add('ce-stage');
+        var W = stage.clientWidth;
+        var H = 220;
+        var playerX = W / 2 - 11;
+        var items = [];
+        var score = 0;
+        var hp = 3;
+        var alive = true;
+        var keys = {};
+
+        var playerEl = document.createElement('div');
+        playerEl.className = 'ce-player';
+        playerEl.style.left = playerX + 'px';
+        stage.appendChild(playerEl);
+
+        ctl.key(function (e) {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+            e.preventDefault();
+            keys.left = true;
+          }
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+            e.preventDefault();
+            keys.right = true;
+          }
+        });
+
+        ctl.keyUp(function (e) {
+          if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+          if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+        });
+
+        function hearts() {
+          if (hp >= 3) return '♥♥♥';
+          if (hp === 2) return '♥♥';
+          if (hp === 1) return '♥';
+          return '—';
+        }
+
+        function spawn() {
+          if (!alive) return;
+          var type = Math.random() < 0.65 ? 'straw' : 'rock';
+          var el = document.createElement('div');
+          el.className = 'ce-item';
+          el.textContent = type === 'straw' ? '🍓' : '🪨';
+          var x = 8 + Math.random() * (W - 40);
+          el.style.left = x + 'px';
+          el.style.top = '-24px';
+          stage.appendChild(el);
+          items.push({ el: el, x: x, y: -24, type: type });
+          ctl.timeout(spawn, Math.max(450, 900 - score * 20));
+        }
+
+        ctl.timeout(spawn, 500);
+
+        function fail() {
+          alive = false;
+          setStatus('Игра окончена: клубники ' + score + '. Нажмите «Ещё раз».');
+          actions.innerHTML = '';
+          actions.appendChild(chip('Ещё раз', restart));
+        }
+
+        function frame() {
+          if (!alive) return;
+
+          if (keys.left) playerX -= 4;
+          if (keys.right) playerX += 4;
+          playerX = Math.max(0, Math.min(W - 22, playerX));
+          playerEl.style.left = playerX + 'px';
+
+          for (var i = items.length - 1; i >= 0; i--) {
+            var it = items[i];
+            it.y += 3.2;
+            it.el.style.top = it.y + 'px';
+
+            var overlap = it.x < playerX + 22 && it.x + 22 > playerX;
+            if (it.y + 22 >= H - 40 && overlap) {
+              stage.removeChild(it.el);
+              items.splice(i, 1);
+              if (it.type === 'straw') {
+                score++;
+              } else {
+                hp--;
+              }
+              setStatus('Клубники: ' + score + ' · Сердца: ' + hearts());
+              if (hp <= 0) {
+                fail();
+                return;
+              }
+              continue;
+            }
+
+            if (it.y > H) {
+              stage.removeChild(it.el);
+              items.splice(i, 1);
+            }
+          }
+
+          ctl.raf(frame);
+        }
+
+        ctl.raf(frame);
+        setStatus('Клубники: 0 · Сердца: ♥♥♥');
+      },
+
+      /* It Takes Two: двое на своих местах */
+      ittakestwo: function (stage, actions, ctl, setStatus, restart) {
+        stage.classList.add('it-stage');
+        var W = stage.clientWidth;
+        var H = 240;
+        var blue = { x: 16, y: H - 40 };
+        var red = { x: W - 40, y: 16 };
+        var blueTarget = { x: 16, y: 16 };
+        var redTarget = { x: W - 40, y: H - 40 };
+        var blueKeys = {};
+        var redKeys = {};
+        var won = false;
+
+        function box(cls, pos) {
+          var el = document.createElement('div');
+          el.className = 'it-box ' + cls;
+          el.style.left = pos.x + 'px';
+          el.style.top = pos.y + 'px';
+          stage.appendChild(el);
+          return el;
+        }
+
+        function target(cls, pos) {
+          var el = document.createElement('div');
+          el.className = 'it-target ' + cls;
+          el.style.left = pos.x + 'px';
+          el.style.top = pos.y + 'px';
+          stage.appendChild(el);
+        }
+
+        target('blue', blueTarget);
+        target('red', redTarget);
+        var blueEl = box('blue', blue);
+        var redEl = box('red', red);
+
+        var moveKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'w', 'a', 's', 'd', 'W', 'A', 'S', 'D', ' '];
+
+        ctl.key(function (e) {
+          if (moveKeys.indexOf(e.key) >= 0) e.preventDefault();
+          var k = e.key;
+          if (k === 'w' || k === 'W') blueKeys.up = true;
+          if (k === 's' || k === 'S') blueKeys.down = true;
+          if (k === 'a' || k === 'A') blueKeys.left = true;
+          if (k === 'd' || k === 'D') blueKeys.right = true;
+          if (k === 'ArrowUp') redKeys.up = true;
+          if (k === 'ArrowDown') redKeys.down = true;
+          if (k === 'ArrowLeft') redKeys.left = true;
+          if (k === 'ArrowRight') redKeys.right = true;
+        });
+
+        ctl.keyUp(function (e) {
+          var k = e.key;
+          if (k === 'w' || k === 'W') blueKeys.up = false;
+          if (k === 's' || k === 'S') blueKeys.down = false;
+          if (k === 'a' || k === 'A') blueKeys.left = false;
+          if (k === 'd' || k === 'D') blueKeys.right = false;
+          if (k === 'ArrowUp') redKeys.up = false;
+          if (k === 'ArrowDown') redKeys.down = false;
+          if (k === 'ArrowLeft') redKeys.left = false;
+          if (k === 'ArrowRight') redKeys.right = false;
+        });
+
+        function move(pos, dx, dy) {
+          pos.x = Math.max(0, Math.min(W - 24, pos.x + dx));
+          pos.y = Math.max(0, Math.min(H - 24, pos.y + dy));
+        }
+
+        function at(pos, target) {
+          return Math.abs(pos.x - target.x) < 10 && Math.abs(pos.y - target.y) < 10;
+        }
+
+        function frame() {
+          if (!won) {
+            var speed = 3;
+            move(blue,
+              (blueKeys.left ? -speed : 0) + (blueKeys.right ? speed : 0),
+              (blueKeys.up ? -speed : 0) + (blueKeys.down ? speed : 0));
+            move(red,
+              (redKeys.left ? -speed : 0) + (redKeys.right ? speed : 0),
+              (redKeys.up ? -speed : 0) + (redKeys.down ? speed : 0));
+
+            blueEl.style.left = blue.x + 'px';
+            blueEl.style.top = blue.y + 'px';
+            redEl.style.left = red.x + 'px';
+            redEl.style.top = red.y + 'px';
+
+            if (at(blue, blueTarget) && at(red, redTarget)) {
+              won = true;
+              setStatus('Оба на месте! Нажмите «Ещё раз».');
+              actions.innerHTML = '';
+              actions.appendChild(chip('Ещё раз', restart));
+              return;
+            }
+          }
+          ctl.raf(frame);
+        }
+
+        ctl.raf(frame);
+        setStatus('Синий: W/A/S/D · Красный: стрелки. Посадите обоих на свои круги.');
+      },
+
+      /* White Knuckle: QTE на выживание */
+      whiteknuckle: function (stage, actions, ctl, setStatus, restart) {
+        stage.classList.add('qte-stage');
+
+        var KEYS = [
+          ['Space', 'ПРОБЕЛ'],
+          ['ArrowUp', '↑'],
+          ['ArrowLeft', '←'],
+          ['ArrowRight', '→'],
+          ['KeyW', 'W'],
+          ['KeyA', 'A'],
+          ['KeyS', 'S'],
+          ['KeyD', 'D']
+        ];
+
+        var keyEl = document.createElement('div');
+        keyEl.className = 'qte-key';
+        keyEl.textContent = '—';
+        stage.appendChild(keyEl);
+
+        var bar = document.createElement('div');
+        bar.className = 'qte-bar';
+        var fill = document.createElement('i');
+        bar.appendChild(fill);
+        stage.appendChild(bar);
+
+        var countEl = document.createElement('p');
+        countEl.className = 'qte-count';
+        stage.appendChild(countEl);
+
+        var holds = 0;
+        var target = 6;
+        var current = null;
+        var limit = 1700;
+        var timer = null;
+        var alive = true;
+        var lastCode = '';
+
+        function stopTimer() {
+          if (timer) {
+            clearInterval(timer);
+            timer = null;
+          }
+        }
+
+        function next() {
+          if (!alive) return;
+
+          var pick;
+          do {
+            pick = KEYS[Math.floor(Math.random() * KEYS.length)];
+          } while (KEYS.length > 1 && pick[0] === lastCode);
+
+          lastCode = pick[0];
+          current = pick[0];
+          keyEl.className = 'qte-key';
+          keyEl.textContent = pick[1];
+          limit = Math.max(850, 1700 - holds * 120);
+
+          var start = Date.now();
+          stopTimer();
+          timer = ctl.interval(function () {
+            var left = limit - (Date.now() - start);
+            if (left <= 0) {
+              stopTimer();
+              fail('Время вышло');
+              return;
+            }
+            fill.style.width = (left / limit * 100) + '%';
+          }, 16);
+
+          countEl.textContent = 'Хваток: ' + holds + ' / ' + target;
+        }
+
+        function fail(reason) {
+          if (!alive) return;
+          alive = false;
+          stopTimer();
+          keyEl.className = 'qte-key bad';
+          setStatus(reason + '. Хваток: ' + holds + '. Нажмите «Повторить».');
+          actions.innerHTML = '';
+          actions.appendChild(chip('Повторить', restart));
+        }
+
+        function win() {
+          alive = false;
+          stopTimer();
+          keyEl.className = 'qte-key ok';
+          setStatus('Ты держался! Вершина взята · хваток ' + holds + '. Нажмите «Повторить».');
+          actions.innerHTML = '';
+          actions.appendChild(chip('Повторить', restart));
+        }
+
+        ctl.key(function (e) {
+          if (!alive || !current) return;
+          if (e.code === 'Space' || e.code.indexOf('Arrow') === 0) e.preventDefault();
+
+          if (e.code === current) {
+            holds++;
+            stopTimer();
+            fill.style.width = '100%';
+            keyEl.className = 'qte-key ok';
+            if (holds >= target) {
+              win();
+              return;
+            }
+            ctl.timeout(next, 320);
+          } else {
+            fail('Не та клавиша');
+          }
+        });
+
+        next();
+      }
+
+    };
+
+    var demoPage = document.getElementById('demoPage');
+    var demoStage = document.getElementById('demoStage');
+    var demoActions = document.getElementById('demoActions');
+    var demoStatus = document.getElementById('demoStatus');
+    var demoHint = document.getElementById('demoHint');
+    var demoHeading = document.getElementById('demoHeading');
+    var demoBackBtn = document.getElementById('demoBackBtn');
+    var currentDemoId = null;
+    var activeCtl = null;
+    var lastDemoTrigger = null;
+    var savedDemoScroll = 0;
+
+    function openDemo(id, trigger) {
+      var data = GAMES[id];
+      if (!data) return false;
+
+      var card = grid.querySelector('.card[data-id="' + id + '"]');
+      if (!card) return false;
+
+      var title = card.querySelector('.card-title').textContent;
+      var fromCard = gamePage.hidden;
+
+      if (trigger) lastDemoTrigger = trigger;
+
+      if (activeCtl) {
+        activeCtl.destroy();
+        activeCtl = null;
+      }
+      if (fromCard && demoPage.hidden) {
+        savedDemoScroll = window.scrollY;
+        setShellInert(true);
+      } else if (!fromCard) {
+        gamePage.inert = true;
+      }
+
+      currentDemoId = id;
+      document.body.style.overflow = 'hidden';
+
+      demoHeading.textContent = 'Демо · ' + title;
+      demoHint.textContent = DEMO_HINTS[id];
+      demoStatus.textContent = '';
+      demoStage.className = 'demo-stage';
+      demoStage.innerHTML = '';
+      demoActions.innerHTML = '';
+      demoBackBtn.innerHTML = '<span aria-hidden="true">←</span> ' + (gamePage.hidden ? 'К каталогу' : 'К игре');
+
+      demoPage.hidden = false;
+
+      var ctl = makeCtl();
+      activeCtl = ctl;
+
+      DEMOS[id](demoStage, demoActions, ctl, function (text) {
+        demoStatus.textContent = text;
+      }, function () {
+        openDemo(id);
+      });
+
+      demoPage.scrollTop = 0;
+      demoBackBtn.focus({ preventScroll: true });
+
+      return true;
+    }
+
+    function closeDemo() {
+      if (demoPage.hidden) return;
+
+      if (activeCtl) {
+        activeCtl.destroy();
+        activeCtl = null;
+      }
+
+      demoPage.hidden = true;
+      demoStage.innerHTML = '';
+      demoActions.innerHTML = '';
+
+      if (gamePage.hidden) {
+        setShellInert(false);
+        document.body.style.overflow = '';
+        window.scrollTo(0, savedDemoScroll);
+      } else {
+        gamePage.inert = false;
+      }
+
+      if (lastDemoTrigger) lastDemoTrigger.focus({ preventScroll: true });
+
+      currentDemoId = null;
+    }
+
+    var gamePage = document.getElementById('gamePage');
+    var gamePoster = document.getElementById('gamePoster');
+    var gameIcon = document.getElementById('gameIcon');
+    var gameTag = document.getElementById('gameTag');
+    var gameTitle = document.getElementById('gameTitle');
+    var gameRating = document.getElementById('gameRating');
+    var gameYear = document.getElementById('gameYear');
+    var gameDesc = document.getElementById('gameDesc');
+    var gameGenre = document.getElementById('gameGenre');
+    var gameDifficulty = document.getElementById('gameDifficulty');
+    var gameTime = document.getElementById('gameTime');
+    var gameDownload = document.getElementById('gameDownload');
+    var gameDemoBtn = document.getElementById('gameDemoBtn');
+    var backBtn = document.getElementById('backBtn');
+    var pageShell = [
+      document.querySelector('.site-header'),
+      document.querySelector('main'),
+      document.querySelector('.site-footer')
+    ];
+    var savedScroll = 0;
+    var lastCover = null;
+
+    function plural(n) {
+      if (n % 10 === 1 && n % 100 !== 11) return 'игра';
+      if (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) return 'игры';
+      return 'игр';
+    }
+
+    function render() {
+      var query = search.value.trim().toLowerCase();
+      var visible = 0;
+
+      cards.forEach(function (card) {
+        var okGenre = genre === 'all' || card.dataset.genre === genre;
+        var okQuery = card.dataset.title.toLowerCase().indexOf(query) !== -1;
+        var show = okGenre && okQuery;
+        card.hidden = !show;
+        if (show) visible++;
+      });
+
+      count.textContent = visible + ' ' + plural(visible);
+      empty.hidden = visible !== 0;
+    }
+
+    function setShellInert(state) {
+      pageShell.forEach(function (element) {
+        if (element) element.inert = state;
+      });
+    }
+
+    function openGame(id) {
+      var data = GAMES[id];
+      if (!data) return false;
+
+      var card = grid.querySelector('.card[data-id="' + id + '"]');
+      if (!card) return false;
+
+      var title = card.querySelector('.card-title').textContent;
+      var cover = card.querySelector('.cover');
+      var mark = card.querySelector('.cover-mark');
+
+      if (gamePage.hidden) savedScroll = window.scrollY;
+
+      gameTitle.textContent = title;
+      gameRating.textContent = card.querySelector('.rating').textContent.replace('★', '').trim();
+      gameYear.textContent = card.querySelector('.meta > span').textContent;
+      gameTag.textContent = card.querySelector('.tag').textContent;
+      gameIcon.innerHTML = mark.innerHTML;
+      gameDesc.textContent = data.desc;
+      gameGenre.textContent = data.genre;
+      gameDifficulty.textContent = data.difficulty;
+      gameDifficulty.setAttribute('data-level', data.level);
+      gameTime.textContent = data.time;
+      gameDownload.setAttribute('aria-label', 'Скачать ' + title);
+      gamePoster.style.backgroundImage = getComputedStyle(cover).backgroundImage;
+      gamePage.dataset.game = id;
+
+      gamePage.hidden = false;
+      document.body.style.overflow = 'hidden';
+      setShellInert(true);
+      document.title = title + ' — ИГРАКИ';
+      gamePage.scrollTop = 0;
+      backBtn.focus({ preventScroll: true });
+
+      return true;
+    }
+
+    function closeGame() {
+      if (gamePage.hidden) return;
+
+      gamePage.hidden = true;
+      gamePage.dataset.game = '';
+      document.body.style.overflow = '';
+      setShellInert(false);
+      document.title = 'ИГРАКИ — каталог игр';
+      window.scrollTo(0, savedScroll);
+
+      if (lastCover) lastCover.focus({ preventScroll: true });
+    }
+
+    function route() {
+      if (location.hash.indexOf('#game-') === 0) {
+        var id = location.hash.slice(6);
+        if (!openGame(id)) closeGame();
+      } else {
+        closeGame();
+      }
+    }
+
+    function leaveGame() {
+      if (gamePage.hidden) return;
+
+      if (location.hash.indexOf('#game-') === 0) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+
+      closeGame();
+    }
+
+    search.addEventListener('input', render);
+
+    document.querySelectorAll('.btn:not(.demo-btn):not(.game-demo)').forEach(function (btn) {
+      btn.addEventListener('click', function (event) {
+        event.preventDefault();
+        toast.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.hidden = true; }, 2200);
+      });
+    });
+
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        genre = chip.dataset.genre;
+        chips.forEach(function (other) {
+          other.setAttribute('aria-pressed', String(other === chip));
+        });
+        render();
+      });
+    });
+
+    document.addEventListener('click', function (event) {
+      var cover = event.target.closest ? event.target.closest('.cover') : null;
+      if (cover) lastCover = cover;
+    });
+
+    backBtn.addEventListener('click', leaveGame);
+    demoBackBtn.addEventListener('click', closeDemo);
+
+    gameDemoBtn.addEventListener('click', function () {
+      openDemo(gamePage.dataset.game, gameDemoBtn);
+    });
+
+    cards.forEach(function (card) {
+      var body = card.querySelector('.card-body');
+      var download = body.querySelector('.btn');
+      var id = card.dataset.id;
+
+      var actions = document.createElement('div');
+      actions.className = 'card-actions';
+      body.insertBefore(actions, download);
+      actions.appendChild(download);
+
+      var demoBtn = document.createElement('button');
+      demoBtn.type = 'button';
+      demoBtn.className = 'btn demo-btn';
+      demoBtn.textContent = 'Демо';
+      demoBtn.setAttribute('aria-label', 'Играть демо: ' + card.dataset.title);
+      demoBtn.addEventListener('click', function () {
+        openDemo(id, demoBtn);
+      });
+      actions.appendChild(demoBtn);
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      if (!demoPage.hidden) {
+        closeDemo();
+        return;
+      }
+      if (!gamePage.hidden) leaveGame();
+    });
+
+    window.addEventListener('hashchange', route);
+    window.addEventListener('popstate', route);
+
+    render();
+    route();
+  })();
+</script>
+
+</body>
+</html>
